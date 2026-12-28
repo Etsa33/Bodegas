@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de Bodegas MTDH</title>
+<meta name="description" content="Ubicación de las bodegas del Ministerio de Trabajo y Desarrollo Humano del Ecuador">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/estilos.css?v=20261228b">
+<link rel="stylesheet" href="assets/css/bodegas.css?v=20261228b">
+</head>
+<body class="panel-abierto info-abierta">
+<header class="topbar">
+  <div class="brand">
+    <button class="hamb" id="btnPanel" title="Mostrar u ocultar los filtros" aria-label="Mostrar u ocultar los filtros" aria-expanded="true"><span></span><span></span><span></span></button>
+    <div class="brand-text">
+      <h1>Mapa de Bodegas MTDH</h1>
+      <p>Ubicación de las bodegas del Ministerio de Trabajo y Desarrollo Humano</p>
+    </div>
+  </div>
+  <img class="logo-gob" src="assets/img/logo_encabezado.png" alt="Gobierno del Ecuador · Ministerio de Trabajo y Desarrollo Humano">
+</header>
+
+<section class="franja" aria-label="Valores generales"><div class="kpis" id="kpis"></div></section>
+
+<main class="escena">
+  <div id="map"></div>
+  <!-- tramado inclinado de la zona de crecida (usado por .crecida-rayado) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <pattern id="rayado-crecida" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="#1E9FD8" fill-opacity=".10"/><line x1="0" y1="0" x2="0" y2="9" stroke="#1E9FD8" stroke-width="3.2"/>
+    </pattern>
+  </defs></svg>
+
+  <aside class="panel panel-izq" id="panelIzq" aria-label="Filtros y capas">
+    <section class="card">
+      <h2><span class="dot"></span>Filtros territoriales</h2>
+      <label>Provincia<select id="fProv"></select></label>
+      <label>Cantón<select id="fCan" disabled></select></label>
+      <label>Parroquia<select id="fPar" disabled></select></label>
+    </section>
+    <section class="card" id="cardDet" aria-live="polite">
+      <h2><span class="dot"></span>Bodega seleccionada</h2>
+      <div id="detalle"></div>
+    </section>
+    <section class="card">
+      <h2><span class="dot"></span>Capas</h2>
+      <label class="chk"><input type="checkbox" id="cBodegas" checked><span class="esf esf-b"></span>Bodegas<b class="n" id="nBodegas"></b></label>
+      <hr class="sep">
+      <div id="capasAmenaza"></div>
+    </section>
+    <section class="card">
+      <h2><span class="dot"></span>Mapa base</h2>
+      <div class="seg" id="segBase">
+        <button class="seg-btn active" data-base="osm">OpenStreetMap</button>
+        <button class="seg-btn" data-base="oscuro">Oscuro</button>
+        <button class="seg-btn" data-base="sat">Satélite</button>
+      </div>
+    </section>
+    <button class="btn btn-yellow full" id="btnXlsx"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg>Descargar Excel</button>
+    <button class="btn btn-outline full" id="btnLimpiar">Limpiar filtros</button>
+  </aside>
+
+  <button class="info-toggle" id="btnInfo" title="Mostrar u ocultar el listado de bodegas" aria-label="Mostrar u ocultar el listado de bodegas">›</button>
+  <aside class="panel panel-der" id="panelDer" aria-label="Listado de bodegas">
+    <div class="ambito" id="ambito"></div>
+    <section class="card">
+      <h2><span class="dot"></span>Bodegas<b class="tot" id="totLista"></b></h2>
+      <p class="note">Clic en una bodega para verla en el mapa y conocer sus datos a la izquierda.</p>
+      <div id="lista" class="nombres"></div>
+    </section>
+  </aside>
+
+  <footer class="pie" id="pie">
+    <button class="pie-barra" id="btnPie" aria-expanded="false">
+      <span class="pie-tit">Fuentes:</span>
+      <span class="pie-res">MTDH, bodegas al 28/12/2026 · INAMHI · MAG · SNGR · DPA 2026 MDG · OpenStreetMap</span>
+      <span class="pie-tit">Notas técnicas</span>
+      <span class="pie-ico">▲</span>
+    </button>
+    <div class="pie-cuerpo">
+      <h5>Fuentes</h5>
+      <ul>
+        <li><b>Bodegas:</b> Ministerio de Trabajo y Desarrollo Humano (MTDH), información al 28 de diciembre de 2026, sujeta a actualización.</li>
+        <li><b>División político-administrativa:</b> DPA 2026, Ministerio de Gobierno (MDG), 17.07.2026. Parroquias urbanas: clasificador geográfico del INEC 2026, como referencia.</li>
+        <li><b>Alerta meteorológica:</b> INAMHI, advertencia n.º 95 (lluvias y tormentas), del 28 de diciembre de 2026, 16:00, al 1 de enero de 2027, 16:00; digitalizada del PDF oficial. Alertas vigentes: servicios.inamhi.gob.ec/alertas.</li>
+        <li><b>Susceptibilidad a inundaciones:</b> Ministerio de Agricultura y Ganadería (MAG – CGINA) con la Secretaría Nacional de Gestión de Riesgos: Mapa de susceptibilidad a inundaciones del Ecuador continental (diciembre 2023; primera edición 2024).</li>
+        <li><b>Susceptibilidad a movimientos en masa:</b> Secretaría Nacional de Gestión de Riesgos (SNGR), 2011.</li>
+        <li><b>Mapas base:</b> colaboradores de OpenStreetMap; Esri.</li>
+      </ul>
+      <h5>Notas técnicas</h5>
+      <ul>
+        <li><b>Bodegas:</b> los números siguen el orden de las provincias. Coordenadas WGS84 (EPSG:4326).</li>
+        <li><b>Exposición a amenazas:</b> es la categoría de susceptibilidad más alta a 200 m o menos de la bodega. No incluye la alerta meteorológica.</li>
+        <li><b>«Sin evaluar»:</b> la capa de inundaciones no asigna categoría a gran parte de las zonas urbanas. En esos puntos no se puede afirmar que no haya exposición.</li>
+        <li><b>Alerta meteorológica:</b> es un pronóstico con vigencia definida; cuando termina, el mapa la marca como «vencida». Las zonas se leyeron del PDF por cantón y el borde de la zona de crecida es aproximado.</li>
+        <li><b>Mi ubicación y «Cómo llegar»:</b> la ubicación usa el permiso del navegador y no se guarda; la ruta se abre en Google Maps.</li>
+      </ul>
+      <h5>Elaboración</h5>
+      <ul><li>Dirección de Gestión de Información y Datos (DGID) – Subsecretaría de Gestión de Datos y Estudios (SGDE) – Viceministerio Estratégico – Ministerio de Trabajo y Desarrollo Humano (MTDH).</li></ul>
+    </div>
+  </footer>
+</main>
+
+<div class="loading" id="loading"><div class="spinner"></div><span id="loadingTxt">Cargando datos…</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="assets/js/app.js?v=20261228b"></script>
+</body>
+</html>
