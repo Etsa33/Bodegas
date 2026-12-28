@@ -126,13 +126,13 @@
     }
   }
 
-  // ---------------- bodegas: esfera lila con su número; la elegida, con aro turquesa ----------------
+  // ---------------- bodegas: esfera rosada con su número; la elegida, con aro turquesa ----------------
   const radio = () => { const z = map.getZoom(); return 13 * (z < 6.5 ? 0.8 : z < 8 ? 1 : 1.2) * (movil() ? 0.85 : 1); };
   function icono(b) {
     const r = radio(), sel = estado.sel === b.n, R = r + (sel ? 6 : 2), fs = r * 0.95, [dx, dy] = desp.get(b.n) || [0, 0];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${b.n}. ${esc(b.nombre)}" width="${2 * R}" height="${2 * R}" viewBox="${-R} ${-R} ${2 * R} ${2 * R}"><defs><radialGradient id="gb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F9F4FF"/><stop offset=".5" stop-color="#D3BDF3"/><stop offset="1" stop-color="#A98ADD"/></radialGradient></defs>` +
-      (sel ? `<circle r="${r + 3}" fill="none" stroke="#007C89" stroke-width="5.6"/><circle r="${r + 2.8}" fill="none" stroke="#00FFFF" stroke-width="4"/>` : `<circle r="${r + 1.2}" fill="#7E5BB8"/>`) +
-      `<circle r="${r - 0.4}" fill="url(#gb)" stroke="#fff" stroke-width="1.6"/><text y="${fs * 0.36}" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="${fs}" font-weight="800" fill="#2E1065">${b.n}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${b.n}. ${esc(b.nombre)}" width="${2 * R}" height="${2 * R}" viewBox="${-R} ${-R} ${2 * R} ${2 * R}"><defs><radialGradient id="gb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FF9CCB"/><stop offset=".5" stop-color="#E0218A"/><stop offset="1" stop-color="#A80F60"/></radialGradient></defs>` +
+      (sel ? `<circle r="${r + 3}" fill="none" stroke="#007C89" stroke-width="5.6"/><circle r="${r + 2.8}" fill="none" stroke="#00FFFF" stroke-width="4"/>` : `<circle r="${r + 1.2}" fill="#8E0755"/>`) +
+      `<circle r="${r - 0.4}" fill="url(#gb)" stroke="#fff" stroke-width="1.6"/><text y="${fs * 0.36}" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="${fs}" font-weight="800" fill="#FFFFFF">${b.n}</text></svg>`;
     return L.divIcon({ className: 'ec', html: svg, iconSize: [2 * R, 2 * R], iconAnchor: [R - dx, R - dy], popupAnchor: [dx, dy - r], tooltipAnchor: [dx, dy - r] });
   }
   // separa los números que se taparían; al acercarse, cada uno queda en su ubicación
